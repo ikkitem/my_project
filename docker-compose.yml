@@ -1,0 +1,36 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:18
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: appdb
+    volumes:
+      - db_data:/var/lib/postgresql
+    ports:
+      - "5432:5432"
+
+  web:
+    build: ./app
+    restart: unless-stopped
+    depends_on:
+      - db
+    env_file:
+      - ./app/.env
+    ports:
+      - "8000:8000"
+    working_dir: /app
+    environment:
+      PYTHONPATH: /app
+    volumes:
+      - ./app:/app
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+volumes:
+  db_data:
+
+
+
